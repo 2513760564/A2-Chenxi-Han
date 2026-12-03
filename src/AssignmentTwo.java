@@ -100,6 +100,8 @@ public class AssignmentTwo {
         }
         
         System.out.println("\nPart 1 demonstration completed.");
+        
+        
         //Park 2 - Modelling the park's attractions
 
         System.out.println("\nPART 2 - MODELLING THE PARK'S ATTRACTIONS");
@@ -132,6 +134,80 @@ public class AssignmentTwo {
             System.out.println(ferrisWheel);
             System.out.println(magicShow);
             System.out.println(centralToilet);
+
+            //Demonstrate operator assignment.
+            System.out.println("\n[Operator Assignment]");
+
+            rollerCoaster.assignOperator(rideOperator);
+            magicShow.assignOperator(showOperator);
+
+            System.out.println(rollerCoaster);
+            System.out.println(magicShow);
+
+            //Demonstrate operator removal and reassignment.
+            System.out.println("\n[Operator Removal]");
+
+            rollerCoaster.removeOperator();
+
+            System.out.println("Roller Coaster has operator: "
+                    + rollerCoaster.hasOperator());
+
+            //Demostrate polymorphic attraction behaviour.
+            System.out.println("\n[Attraction Operation Rules]");
+
+            ArrayList<Attraction> attractions = new ArrayList<>();
+
+            attractions.add(rollerCoaster);
+            attractions.add(ferrisWheel);
+            attractions.add(magicShow);
+
+            for (Attraction attraction : attractions){
+                
+                System.out.println(attraction.getName()
+                    + " allows an empty cycle: "
+                    + attraction.canRunWithEmptyQueue());
+            }
+
+            //Inspect different facilities through one interface.
+            System.out.println("\n[Ride Safety Inspection]");
+            inspector.performInspection(rollerCoaster, "Passed");
+            System.out.println("\n[Toilet Inspection]");
+            inspector.performInspection(centralToilet, "Clean and operational");
+
+            //Display the resulting inspection records.
+            System.out.println("\n[Final Facility Details]");
+
+            System.out.println(rollerCoaster);
+            System.out.println(centralToilet);
+
+            //Demonstrate argument validation.
+            System.out.println("\n[Argument Validation]");
+
+            try{
+                new Ride("R003", "Invalid Ride", 0);
+
+            } catch (IllegalArgumentException e) {
+
+                System.out.println("Rejected invalid attraction: " + e.getMessage());
+            }
+
+            //Demonstrate invlid inspection state handling.
+            System.out.println("\n[Inspection State Validation]");
+
+            try {
+                centralToilet.finishInspection("Passed");
+
+            } catch (IllegalStateException e) {
+
+                System.out.println("Rejected invalid inspection: " + e.getMessage());
+            }
+
+            System.out.println("\nPart 2 demonstration comppeted.");
+
+
+
+
+
         }
 
         //Park 3 - The waiting line
