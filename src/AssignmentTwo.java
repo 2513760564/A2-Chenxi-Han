@@ -1,4 +1,10 @@
-//Demonstratres the theme park attraction and visitor management system.
+import java.util.ArrayList;
+import java.util.Collections;
+
+/**
+ * Demonstrates the theme park attraction and visitor management system.
+ * The application is divided into eight logical parts to demonstrate the functionality of the system.
+ */
 public class AssignmentTwo {
     //Entry point of the application.
     public static void main(String[] args){
@@ -8,6 +14,92 @@ public class AssignmentTwo {
 
         //Part 1 - Modelling the park's people
 
+        System.out.println("\nPart 1 - MODELLING THE PARK'S PEOPLE");
+        System.out.println("------------------------------------");
+
+        //Create staff members.
+        Staff staffA = new Staff(
+                  1001, "Emma Wilson", 32, "Ride Operator");
+    
+        Staff staffB = new Staff(
+                  1002,"James Brown", 40, "Safety Inspector");
+
+        Staff staffC = new Staff(
+                  1003, "Olivia Taylor", 28, "Show Operator");
+                
+        //Create visitors using both constructors.
+        Visitor visitorA = new Visitor(
+                2001,"Alex Lee", 25, "Premium");
+
+        Visitor visitorB = new Visitor(
+                2002, "Emily Cheni", 18);
+
+        Visitor visitorC = new Visitor(
+                2003,"Daniel Smith", 12);
+
+        Visitor visitorD = new Visitor(
+                2004, "Alex Lee", 25,"Standard");
+            
+        // Store visitors in an ArrayList.
+        ArrayList<Visitor> visitors = new ArrayList<>();
+
+        visitors.add(visitorA);
+        visitors.add(visitorB);
+        visitors.add(visitorC);
+        visitors.add(visitorD);
+
+        //Display visitors in their original order.
+        System.out.println("\n[Visitor Details]");
+
+        for (Visitor visitor : visitors){
+            System.out.println(visitor);
+        }
+
+        //Sort visitors using their natural ordering.
+        Collections.sort(visitors);
+
+        System.out.println("\n[Visitors Sorted by Age]");
+
+        for (Visitor visitor : visitors){
+            System.out.println(visitor);
+        }
+
+        //Demonstrate visitor identify.
+        Visitor sameVisitor = new Visitor(
+                2001, "Alex Lee", 25, "Premium");
+        
+        System.out.println("\n[Visitor Identity Check]");
+
+        System.out.println("Same Object reference: "
+                + (visitorA == sameVisitor));
+        
+        System.out.println("Same Visitor ID: "
+                + visitorA.equals(sameVisitor));
+        
+        System.out.println("Matching hash codes: "
+                + (visitorA.hashCode() == sameVisitor.hashCode()));
+        
+        System.out.println("Visitor found is collection: "
+                + visitors.contains(sameVisitor));
+        
+        //Demonstrate argument validation.
+        System.out.println("\n[Argument Validation]");
+
+        try {
+            new Visitor(2005, "Invalid Visitor", -5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Rejected invalid visitor: "
+                + e.getMessage());
+        }
+
+        try {
+            new Visitor(2006, null, 20);
+        } catch (NullPointerException e){
+            System.out.println("Rejected missing name: "
+                + e.getMessage());
+        }
+        
+        System.out.println("\nPart 1 demonstration completed.");
         //Park 2 - Modelling the park's attractions
 
         //Park 3 - The waiting line
