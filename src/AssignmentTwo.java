@@ -102,6 +102,38 @@ public class AssignmentTwo {
         System.out.println("\nPart 1 demonstration completed.");
         //Park 2 - Modelling the park's attractions
 
+        System.out.println("\nPART 2 - MODELLING THE PARK'S ATTRACTIONS");
+        System.out.println("--------------------------------------------");
+        {
+            //Create independent staff for Part 2.
+            Staff rideOperator = new Staff(
+                    1101, "Sophia Wilson", 29, "Show Operator"); 
+            Staff showOperator = new Staff(
+                    1102, "Sophia Wilson", 29, "Show Operator");
+            Staff inspector = new Staff(
+                    1103, "William Taylor", 42, "Safety Inspector");
+
+            //Create attractions and an independent facility.
+            Ride rollerCoaster = new Ride(
+                    "R001", "Roller Coaster", 4);
+
+            Ride ferrisWheel = new Ride(
+                    "R002", "Ferris Wheel", 6);
+
+            Show magicShow = new Show(
+                    "S001", "Magic Show", 8);
+
+            Toilet centralToilet = new Toilet(
+                    "T001", "Central Park Toilet");
+            
+            //Display the initial facility details.
+            System.out.println("\n[Initial Facility Details");
+            System.out.println(rollerCoaster);
+            System.out.println(ferrisWheel);
+            System.out.println(magicShow);
+            System.out.println(centralToilet);
+        }
+
         //Park 3 - The waiting line
 
         //Park 4 - The visit history

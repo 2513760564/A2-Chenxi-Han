@@ -39,6 +39,11 @@ public class Staff{
         this.role = role.trim();
     }
 
+    //Returns the staff identifier.
+    public int getStaffID(){
+        return staffID;
+    }
+
     //Returns the staff member's name.
     public String getName(){
         return name;
@@ -47,6 +52,33 @@ public class Staff{
     //Returns the staff member's age.
     public int getAge(){
         return age;
+    }
+
+    /**   
+     * Performs an inspection on any inspectable facility.
+     * The facility remains closed during the inspection and reopens when the result has been recorded.
+     */
+    public void performInspection(Inspectable facility, String result){
+        
+        Objects.requireNonNull(facility, "Inspectable facility must not be null.");
+        Objects.requireNonNull(result, "Inspection result must not be null.");
+
+        if(result.isBlank()){
+            throw new IllegalArgumentException("Inspection result must not be blank.");
+        }
+
+        System.out.println("\n[INSPECTIOIN] " + name 
+                + "is inspecting " + facility.getName() + ".");
+        
+        facility.beginInspection();
+
+        System.out.println("Open during inspection: " + facility.isOpen());
+
+        facility.finishInspection(result);
+
+        System.out.println("Open after inspection: " + facility.isOpen());
+
+        System.out.println("Recorded result: " + facility.getLastInspectionResult());
     }
 
     //Returns a readdable description of the staff member.
