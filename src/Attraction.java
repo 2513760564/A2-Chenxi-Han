@@ -1,4 +1,9 @@
 import java.util.Objects;
+import java.util.Queue;
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.List;
+
 
 /**
  * Represents an abstract attraction in the theme park.
@@ -10,6 +15,7 @@ public abstract class Attraction {
     private String name;
     private int capacity;
     private Staff operator;
+    private Queue<Visitor> waitingLine = new ArrayDeque<>();
 
     //Constructs an attraction with its basic details.
     public Attraction(String attractionID, String name, int capacity){
@@ -122,4 +128,87 @@ public abstract class Attraction {
                 + ", Status=" + (isOpen() ? "OPEN" : "CLOSED")
                 + "]";
     }
+        //Add a visitor to the end of the waiting line.
+    public void addVisitorToQueue(Visitor visitor){
+
+        Objects.requireNonNull(visitor,"Visitor must not be null.");
+
+        waitingLine.offer(visitor);
+
+        System.out.println("[QUEUE] " + visitor.getName()
+                + " (ID=" + visitor.getVisitorID() + ")"
+                + " joined the waiting line for " + name + ".");
+        
+        System.out.println("[QUEUE] " + name
+                + " waiting visitors: " + waitingLine.size());
+    }
+
+    //Removes and returns the next visitor from the waiting line.
+    public Visitor removeNextVisitor(){
+
+        Visitor visitor = waitingLine.poll();
+
+        if (visitor == null) {
+
+            System.out.println("[QUEUE] " + name + "has no visitors waiting.");
+            return null;
+        }
+
+        System.out.println("[QUEUE] "+ visitor.getName()
+                + " (ID=" + visitor.getVisitorID() + ")"
+                + " removed from the waiting line for "
+                + name + ".");
+
+        System.out.println("[QUEUE] " + name
+                + " waiting visitors: " + waitingLine.size());
+        
+        return visitor;
+    }
+
+    //Displays all waiting visitors in their arrival order.
+    public void displayWaitingLine(){
+
+        System.out.println("\n[Waiting Line - " + name + "]");
+        System.out.println("Total waiting visitors: " + waitingLine.size());
+
+        if (waitingLine.isEmpty()) {
+
+            System.out.println("The waiting line is empty.");
+            return;
+        }
+
+        Iterator<Visitor> iterator = waitingLine.iterator();
+
+        int position = 1;
+
+        while(iterator.hasNext()){
+
+            Visitor visitor = iterator.next();
+
+            System.out.println(position + ". " + visitor);
+
+            position++;
+        }
+    }
+
+    //Returns the number of visitors currently waiting.
+    public int getWaitingCount(){
+        return waitingLine.size();
+    }
+
+    //Checks whether there are visitors waiting.
+    public boolean hasWaitingVisitors(){
+        return !waitingLine.isEmpty();
+    }
+
+    //Returns the next waiting visitor without removing them.
+    public Visitor peekNextVisitor(){
+        return waitingLine.peek();
+    }
+
+    //Returns an immutable snapshot of the waiting line.
+    public List<Visitor> getWaitingLineSnapshot(){
+        return List.copyOf(waitingLine);
+    }
+
 }

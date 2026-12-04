@@ -64,6 +64,11 @@ public class AssignmentTwo {
             System.out.println(visitor);
         }
 
+        System.out.println("\n[Staff Details");
+        System.out.println(staffA);
+        System.out.println(staffB);
+        System.out.println(staffC);
+
         //Demonstrate visitor identify.
         Visitor sameVisitor = new Visitor(
                 2001, "Alex Lee", 25, "Premium");
@@ -204,13 +209,88 @@ public class AssignmentTwo {
 
             System.out.println("\nPart 2 demonstration comppeted.");
 
-
-
-
-
         }
 
         //Park 3 - The waiting line
+
+        System.out.println("\nPART 3 - THE WAITING LINE");
+        System.out.println("-------------------------------");
+
+        {
+                //Create an independent attraction for part 3.
+                Attraction adventureRide = new Ride("R301", "Adventure Ride", 2);
+
+                //Create visitors for the waiting line.
+                Visitor visitor1 = new Visitor(3001, "Alice Johnson", 24, "Premium");
+                Visitor visitor2 = new Visitor(3002, "Ben Smith", 19);
+                Visitor visitor3 = new Visitor(3003, "Chole wilson", 30);
+                Visitor visitor4 = new Visitor(3004, "David Brown", 16);
+
+                //Display the initial empty waiting line.
+                System.out.println("\n[Initial Waiting Line]");
+
+                adventureRide.displayWaitingLine();
+
+                //Add visitors in arrival order.
+                System.out.println("\n[Adding Visitors to Queue]");
+
+                adventureRide.addVisitorToQueue(visitor1);
+                adventureRide.addVisitorToQueue(visitor2);
+                adventureRide.addVisitorToQueue(visitor3);
+                adventureRide.addVisitorToQueue(visitor4);
+
+                //Demonstrate that waiting capacity is unrestricted.
+                System.out.println("\n[Capacity and Queue Size]");
+                System.out.println("Maximum visitors perr cycle: "
+                        + adventureRide.getCapacity());
+                System.out.println("Current waiting visitors: "
+                        +adventureRide.getWaitingCount());
+                
+                //Display all waiting visitors in FIFO order.
+                adventureRide.displayWaitingLine();
+
+                //Inspect the next visitor without removing them.
+                System.out.println("\n[Next Visitor Check]");
+                System.out.println("Next visitor: " + adventureRide.peekNextVisitor());
+                System.out.println("Queue size after peek: " + adventureRide.getWaitingCount());
+
+                //Remove the first visitor.
+                System.out.println("\n[Removing Next Visitor]");
+                Visitor removedVisitor = adventureRide.removeNextVisitor();
+                System.out.println("Removed visitor: " + removedVisitor);
+                System.out.println("FIFO order correct: " + visitor1.equals(removedVisitor));
+
+                //Display the remaining visitors.
+                adventureRide.displayWaitingLine();
+
+                //Remove all remaining visitors.
+                System.out.println("\n[Clearing Waiting Line]");
+
+                while (adventureRide.hasWaitingVisitors()){
+                        adventureRide.removeNextVisitor();
+                }
+
+                //Demonstrate handling an empty queue.
+                System.out.println("\n[Empty Queue Handling]");
+
+                adventureRide.removeNextVisitor();
+                adventureRide.displayWaitingLine();
+
+                System.out.println("Visitors still waiting: " + adventureRide.hasWaitingVisitors());
+
+                //Demonstrate argument validation.
+                System.out.println("\n[Argument Validation]");
+
+                try {
+                     adventureRide.addVisitorToQueue(null);
+
+                } catch (NullPointerException e) {
+
+                        System.out.println("Rejected invalid visitor: " + e.getMessage());
+                }
+
+                System.out.println("\nPart 3 demonstration completed.");
+        }
 
         //Park 4 - The visit history
 
