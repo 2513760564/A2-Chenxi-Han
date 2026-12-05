@@ -294,6 +294,98 @@ public class AssignmentTwo {
 
         //Park 4 - The visit history
 
+        System.out.println("\nPART 4 - THE VISIT HISTORY");
+        System.out.println("-----------------------------------");
+
+        {
+                //Create an independent attraction for Part 4.
+                Attraction historyRide = new Ride("R401", "Sky Adventure", 4);
+
+                //Create visitors with diffrent ages and ticket types.
+                Visitor visitor1 = new Visitor(4001, "Alex Lee", 25, "Premium");
+                Visitor visitor2 = new Visitor(4002, "Emliy Chen", 18);
+                Visitor visitor3 = new Visitor(4003, "Daniel Smith", 30);
+                Visitor visitor4 = new Visitor(4004, "Daniel Smith", 30);
+
+                //Demonstrate the initial empty history.
+                System.out.println("\n[Recording Visitor History]");
+
+                historyRide.recordVisitor(visitor1);
+                historyRide.recordVisitor(visitor2);
+                historyRide.recordVisitor(visitor3);
+
+                //Record a repeat visit by the same visitor.
+                historyRide.recordVisitor(visitor1);
+                historyRide.recordVisitor(visitor4);
+
+                //Display the original history.
+                historyRide.displayVisitHistory();
+
+                //Demostrate menbership using a new equal object.
+                System.out.println("\n[Visitor History Search]");
+
+                Visitor existingVisitor = new Visitor(4001, "Alex Lee", 25, "Premium");
+                Visitor unknownVisitor = new Visitor(4999,"Unknown Visitor", 22);
+
+                System.out.println("EXisting visitor found: " + historyRide.hasServedVisitor(existingVisitor));
+                System.out.println("Unknown visitor found: " + historyRide.hasServedVisitor(unknownVisitor));
+
+                //Display the total number of visits.
+                System.out.println("\n[Visit History Count]");
+
+                int totalVisits = historyRide.getServedCount();
+
+                System.out.println("Total recorded visits: " + totalVisits);
+                System.out.println("Repeat visits retained: " + (totalVisits == 5));
+
+                //Take a snapshot of the original order.
+                ArrayList<Visitor> orginalHistory = 
+                      new ArrayList<>(historyRide.getVisitHistorySnapshot());
+
+                //Display the history using natural ordering.
+                System.out.println("\n[Natural Ordering]");
+
+                historyRide.displayVisitHistoryByAge();
+
+                //Display the history using alternative ordering.
+                System.out.println("\n[Alternative Ordering]");
+
+                historyRide.displayVisitHistoryByName();
+
+                //Confirm that sorting did not change the history;
+                System.out.println("\n[Original History Verfication]");
+                System.out.println("Original order preserved: "
+                        + orginalHistory.equals(historyRide.getVisitHistorySnapshot()));
+
+                historyRide.displayVisitHistory();
+
+                //Demostrate encapsulation of the history.
+                System.out.println("\n[History Encapsulation]");
+
+                try {
+                        historyRide.getVisitHistorySnapshot().clear();
+                } catch (UnsupportedOperationException e) {
+
+                        System.out.println("External modification rejected.");
+                }
+
+                System.out.println("History count after modification attempt: "
+                        + historyRide.getServedCount());
+
+                //Demostrate argument validation.
+                System.out.println("\n[Argument Validation]");
+
+                try {
+                        historyRide.recordVisitor(null);
+                } catch (NullPointerException e) {
+
+                        System.out.println("Rejected invalid visitor: "
+                                + e.getMessage());
+                }
+
+                System.out.println("\nPart 4 demostration completed.");                
+        }
+
         //Park 5 - Operating an attraction
 
         //Park 6 - Managing the park

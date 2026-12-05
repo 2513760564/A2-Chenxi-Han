@@ -3,6 +3,8 @@ import java.util.Queue;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 
 
 /**
@@ -16,6 +18,7 @@ public abstract class Attraction {
     private int capacity;
     private Staff operator;
     private Queue<Visitor> waitingLine = new ArrayDeque<>();
+    private ArrayList<Visitor> visitHistory = new ArrayList<>();
 
     //Constructs an attraction with its basic details.
     public Attraction(String attractionID, String name, int capacity){
@@ -211,4 +214,109 @@ public abstract class Attraction {
         return List.copyOf(waitingLine);
     }
 
+    /**
+     * Records a visitor who has been served by this attraction.
+     * Repeat visits are retained as separate history ertries.
+     */
+    public void recordVisitor(Visitor visitor) {
+
+        Objects.requireNonNull(visitor, "Visitor must not be null.");
+        
+        visitHistory.add(visitor);
+
+        System.out.println("[HISTORY] " + visitor.getName()
+                + " (ID=" + visitor.getVisitorID() + ")"
+                + " recorded in the visit history of "
+                + name + ".");
+
+        System.out.println("[HISTORY] " + name 
+                + " total visits: " + visitHistory.size());
+    }
+
+    //Checks whether a visitor appears in the visit history.
+    public boolean hasServedVisitor(Visitor visitor) {
+
+        Objects.requireNonNull(visitor, "Visitor must not be null.");
+
+        boolean found = visitHistory.contains(visitor);
+
+        System.out.println("[HISTORY] Searching for visitor "
+                + visitor.getName()
+                + " (ID=" + visitor.getVisitorID() + ")"
+                + " in " + name + ": " + found);
+        
+        return found;
+    }
+
+    /**
+     * Returns the total number of visits recorded.
+     * Repeat visits are counted separately.
+     */
+    public int getServedCount() {
+
+        int count = visitHistory.size();
+
+        System.out.println("[HISTORY] " + name + " total visits served: " + count);
+
+        return count;
+    }
+
+    //Displays the supplied history entries in their current order.
+    private void displayHistoryEntries(List<Visitor> history, String title) {
+
+        System.out.println("\n[" + title + " - " + name + "]");
+        System.out.println("Total visits: " + history.size());
+
+        if (history.isEmpty()) {
+            System.out.println("The visit history is empty.");
+            return;
+        }
+
+        Iterator<Visitor> iterator = history.iterator();
+
+        int position = 1;
+
+        while (iterator.hasNext()) {
+
+            Visitor visitor = iterator.next();
+
+            System.out.println(position + ". " + visitor);
+
+            position++;
+        }
+    }
+
+    //Displays the visit history in its original recording order.
+    public void displayVisitHistory(){
+
+        displayHistoryEntries(visitHistory, "Visit History");
+    }
+
+    /**
+     * Display the visit history ordered by visitor age.
+     * The original visit history remains unchanged.
+     */
+    public void displayVisitHistoryByAge(){
+
+        ArrayList<Visitor> sortedHistory = new ArrayList<>(visitHistory);
+
+        Collections.sort(sortedHistory);
+
+        displayHistoryEntries(sortedHistory, "Visit History Sorted by Age.");
+    }
+
+    //Displays the visit history ordered by visitor name and ticket type without nodifying the original history.
+    public void displayVisitHistoryByName(){
+        ArrayList<Visitor> sortedHistory = new ArrayList<>(visitHistory);
+
+        sortedHistory.sort(new VisitorNameComparator());
+
+        displayHistoryEntries(sortedHistory, "Visit History Sorted by Name and Ticket Type.");
+    }
+
+    //Returns an immutable snapshot of the visit history.
+    public List<Visitor> getVisitHistorySnapshot(){
+
+        return List.copyOf(visitHistory);
+    }
 }
