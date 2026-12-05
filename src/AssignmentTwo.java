@@ -529,16 +529,163 @@ public class AssignmentTwo {
                 System.out.println("Show history correct: "
                         + (dolphinShow.getServedCount() == 2));
 
-                System.out.println("\nPart 5 demonstration completed.");
-
-        
-                
-
-
-                
+                System.out.println("\nPart 5 demonstration completed.");        
         }
 
         //Park 6 - Managing the park
+        System.out.println("\nPART 6 - MANAGING THE PARK");
+        System.out.println("-------------------------------------");
+
+        {
+                //Create an independent theme park for park 6.
+                ThemePark park = new ThemePark();
+
+                //Create staff members,
+                Staff staff1 = new Staff(6101, "Michael Brown", 35, "Ride Operator");
+                Staff staff2 = new Staff(6102, "Sophia Wilson", 29, "Show Operator");
+                Staff staff3 = new Staff(6103, "James Taylor", 42, "Ride Operator");
+
+                //Create different types of attractions.
+                Ride adventureCoaster = new Ride("R601", "Adventure Coaster", 2);
+                Show magicTheatre = new Show("S601", "Magic Theatre", 3);
+                Ride giantWheel = new Ride("R602", "Giant Wheel", 2);
+
+                //Demonstrate the initial empty park.
+                System.out.println("\n[Initial Park State]");
+
+                park.displayAttractions();
+
+                System.out.println("Initial distinct visitors: " + park.getDistinctVisitorCount());
+
+                //Register attractions.
+                System.out.println("\n[Attraction Registraction]");
+
+                park.registerAttraction(adventureCoaster);
+                park.registerAttraction(magicTheatre);
+                park.registerAttraction(giantWheel);
+
+                park.displayAttractions();
+
+                //Demonstrate duplicate identifier protection.
+                System.out.println("\n[Duplicate ID Validation]");
+
+                Ride duplicateRide = new Ride("R601", "Duplicate Ride", 4);
+
+                boolean duplicateRegistered = park.registerAttraction(duplicateRide);
+
+                System.out.println("Duplicate registration rejected: " + !duplicateRegistered);
+                System.out.println("Registered attractions: " + park.getAttractionCount());
+
+                //Demonstrate direct lookup by attraction ID.
+                System.out.println("\n[Attraction Lookup]");
+                Attraction foundAttraction = park.findAttraction("R601");
+                System.out.println("Lookup result: " + foundAttraction);
+                System.out.println("Original attraction preserved: " + (foundAttraction == adventureCoaster));
+                Attraction missingAttraction = park.findAttraction("UNKNOWN");
+                System.out.println("Unknown attraction handled: " + (missingAttraction == null));
+
+                //Assign operators to all attractions.
+                System.out.println("\n[Operator Assignment]");
+
+                adventureCoaster.assignOperator(staff1);
+                magicTheatre.assignOperator(staff2);
+                giantWheel.assignOperator(staff3);
+
+                //Create visitors shared across attractions.
+                Visitor visitor1 = new Visitor(5001, "Alice Johnson", 24, "Premium");
+                Visitor visitor2 = new Visitor(5002, "Ben Smith", 19);
+                Visitor visitor3 = new Visitor(5003, "Chloe Wilson", 30);
+                Visitor visitor4 = new Visitor(5004, "David Brown", 16);
+                Visitor visitor5 = new Visitor(5005, "Emily Taylor", 22);
+
+                //A sparate object representing the same visitor.
+                Visitor repeaVisitor = new Visitor(5001, "Alice Johnson", 24, "Premium");
+
+                //=============================
+                //Adventure Coaster: 3 visits
+                //=============================
+                System.out.println("\n[Operating Adventure Coaster]");
+
+                adventureCoaster.addVisitorToQueue(visitor1);
+                adventureCoaster.addVisitorToQueue(visitor2);
+                adventureCoaster.runCycle();
+
+                //Alice returns for another ride.
+                adventureCoaster.addVisitorToQueue(repeaVisitor);
+                adventureCoaster.runCycle();
+
+                //=============================
+                //Magic Theatre: 3 visits
+                //=============================
+                System.out.println("\n[Operating Magic Theatre]");
+
+                magicTheatre.addVisitorToQueue(visitor1);
+                magicTheatre.addVisitorToQueue(visitor3);
+                magicTheatre.addVisitorToQueue(visitor4);
+                magicTheatre.runCycle();
+
+                //=============================
+                //Giant Wheel: 2 visits
+                //=============================
+                System.out.println("\n[Operating Giant Wheel]");
+
+                giantWheel.addVisitorToQueue(visitor2);
+                giantWheel.addVisitorToQueue(visitor5);
+                giantWheel.runCycle();
+
+                //Add a visitor who has not yet been served.
+                Visitor waitingVisitor = new Visitor(5006, "Oliver Green", 21);
+                giantWheel.addVisitorToQueue(waitingVisitor);
+
+                //Display the final state of all attractions.
+                System.out.println("\n[Final Attraction States]");
+                park.displayAttractions();
+
+                //Report the visit count for every attraction.
+                park.reportAttractionVisits();
+
+                //Calculate park-wide statistics.
+                System.out.println("\n[Park-Wide Statistics]");
+                int totalVisits = park.getTotalVisits();
+                int distinctVisitors = park.getDistinctVisitorCount();
+                System.out.println("Total visits: " + totalVisits);
+                System.out.println("Distinct visitors: " + distinctVisitors);
+                System.out.println("Additional repeat visits: " + (totalVisits - distinctVisitors));
+
+                //Verify expected results.
+                System.out.println("\n[Statistics Verification]");
+                System.out.println("Attraction count correct: " + (park.getAttractionCount() == 3));
+                System.out.println("Adventure Coaster visits correct: " + (adventureCoaster.getServedCount() == 3));
+                System.out.println("Magic Theatre visits correct: " + (magicTheatre.getServedCount() == 3));
+                System.out.println("Giant Wheel visits correct: " + (giantWheel.getServedCount() == 2));
+                System.out.println("Total visits correct: " + (totalVisits == 8));
+                System.out.println("Distinct visitor count correct: " + (distinctVisitors ==5));
+                System.out.println("Duplicate visitor identify recognised: " + visitor1.equals(repeaVisitor));
+                System.out.println("Waiting visitor excluded from history: " + !giantWheel.hasServedVisitor(waitingVisitor));
+                System.out.println("Visitors still waiting at Giant Wheel: " + giantWheel.getWaitingCount());
+                
+                //Demonstrate collection encapsulation.
+                System.out.println("\n[Park Encapsulation]");
+                try {
+                        park.getAttractionsSnapshot().clear();
+                } catch (UnsupportedOperationException e) {
+
+                        System.out.println("External modification rejected.");
+                }
+
+                System.out.println("Attractions after modification attempt: " + park.getAttractionCount());
+
+                //Demonstrate invalid argument handling.
+                System.out.println("\n[Argument Validation]");
+                try {
+                        park.registerAttraction(null);
+                } catch (NullPointerException e) {
+
+                        System.out.println("Rejected invalid attraction: " + e.getMessage());
+                }
+
+                System.out.println("\nPart 6 demonstraction completed.");
+        }
 
         //Park 7 - Backing up and restoring the park
 
