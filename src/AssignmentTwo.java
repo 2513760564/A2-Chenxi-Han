@@ -304,7 +304,7 @@ public class AssignmentTwo {
                 //Create visitors with diffrent ages and ticket types.
                 Visitor visitor1 = new Visitor(4001, "Alex Lee", 25, "Premium");
                 Visitor visitor2 = new Visitor(4002, "Emliy Chen", 18);
-                Visitor visitor3 = new Visitor(4003, "Daniel Smith", 30);
+                Visitor visitor3 = new Visitor(4003, "Alex Lee", 12, "Standard");
                 Visitor visitor4 = new Visitor(4004, "Daniel Smith", 30);
 
                 //Demonstrate the initial empty history.
@@ -388,10 +388,170 @@ public class AssignmentTwo {
 
         //Park 5 - Operating an attraction
 
+        System.out.println("\nPART5 - OPERATING AN ATTRACTION");
+        System.out.println("-------------------------------------");
+
+        {
+                //Create staff members.
+                Staff rideOperator = new Staff(5101, "Michael Brown", 35, "Ride Operator");
+                Staff showOperator = new Staff(5102, "Sophia Wilson", 29, "Show Operator");
+
+                //Create attrctions with independent operating states.
+                Ride thunderCoaster = new Ride("R501", "Thunder Coaster",2);
+                Show dolphinShow = new Show("S501", "Doplhin Show", 3);
+
+                //Create visitors.
+                Visitor visitor1 = new Visitor(5001,"Alice Johnson", 24, "Premium");
+                Visitor visitor2 = new Visitor(5002,"Ben Smith", 19);
+                Visitor visitor3 = new Visitor(5003,"Chloe Wilson", 30);
+                Visitor visitor4 = new Visitor(5004,"David Brown", 16);
+                Visitor visitor5 = new Visitor(5005,"Emily Taylor", 22);
+
+                //============================
+                //Ride operation demontration
+                //============================
+
+                System.out.println("\n[RIDE OPERATION]");
+
+                thunderCoaster.addVisitorToQueue(visitor1);
+                thunderCoaster.addVisitorToQueue(visitor2);
+                thunderCoaster.addVisitorToQueue(visitor3);
+
+                System.out.println("\n[Initial Ride State]");
+
+                displayCycleState(thunderCoaster);
+
+                //Attempt to operation without an operator.
+                System.out.println("\n[Test 1 - Ride Without Operator]");
+
+                thunderCoaster.runCycle();
+                displayCycleState(thunderCoaster);
+
+                //Assign an operator.
+                thunderCoaster.assignOperator(rideOperator);
+
+                //Close the ride for inspection.
+                System.out.println("\n[Test 2 - Ride Under Inspection]");
+
+                thunderCoaster.beginInspection();
+                thunderCoaster.runCycle();
+                displayCycleState(thunderCoaster);
+                thunderCoaster.finishInspection("Passed");
+
+                //Run the first successful cycle.
+                System.out.println("\n[Test 3 - First Ride Cycle]");
+
+                int firstBatch = thunderCoaster.runCycle();
+
+                System.out.println("First batch served: " + firstBatch);
+                displayCycleState(thunderCoaster);
+
+                //Run the second cycle with fewer visitors.
+                System.out.println("\n[Test 4 - Second Ride Cycle]");
+
+                int secondBatch = thunderCoaster.runCycle();
+
+                System.out.println("Second batch served: " + secondBatch);
+
+                displayCycleState(thunderCoaster);
+
+                //Attempt to run with an empty waiting line.
+                System.out.println("\n[Test 5 - Ride With Empty Queue]");
+
+                thunderCoaster.runCycle();
+                displayCycleState(thunderCoaster);
+
+                //=============================
+                //Show operation demonstration
+                //=============================
+
+                System.out.println("\n[SHOW OPERATION]");
+
+                dolphinShow.addVisitorToQueue(visitor4);
+                dolphinShow.addVisitorToQueue(visitor5);
+
+                System.out.println("\n[Initial Show State]");
+
+                displayCycleState(dolphinShow);
+
+                //Demostrate that show also require an operator.
+                System.out.println("\n[Test 6 - Show Without Operator]");
+
+                dolphinShow.runCycle();
+
+                displayCycleState(dolphinShow);
+
+                dolphinShow.assignOperator(showOperator);
+
+                //Run a show with visitors.
+                System.out.println("\n[Test 7 - Show With Audience]");
+
+                int showVisitors = dolphinShow.runCycle();
+
+                System.out.println("Show visitors served: " + showVisitors);
+
+                displayCycleState(dolphinShow);
+
+                //Run a show without visitors.
+                System.out.println("\n[Test 8 - Show Without Audience");
+
+                int emptyShowVisitors = dolphinShow.runCycle();
+
+                System.out.println("Empty show visitors served: " + emptyShowVisitors);
+
+                displayCycleState(dolphinShow);
+
+                //===============================
+                //Final operation summary
+                //===============================
+                System.out.println("\n[Final Operation Summary]");
+
+                System.out.println(thunderCoaster);
+                System.out.println(dolphinShow);
+
+                System.out.println("Ride completed cycles: " 
+                        + thunderCoaster.getCycleCount());
+                System.out.println("Show completed cycles: " 
+                        + dolphinShow.getCycleCount());
+                System.out.println("Combined visitors served: "
+                        +(thunderCoaster.getServedCount()
+                        + dolphinShow.getServedCount()));
+
+                System.out.println("Ride cycle count correct: "
+                        +(thunderCoaster.getCycleCount() == 2));
+
+                System.out.println("Show cycle count courrect: "
+                        + (dolphinShow.getCycleCount() == 2));
+
+                System.out.println("Ride history correct: " 
+                        + (thunderCoaster.getServedCount() == 3));
+
+                System.out.println("Show history correct: "
+                        + (dolphinShow.getServedCount() == 2));
+
+                System.out.println("\nPart 5 demonstration completed.");
+
+        
+                
+
+
+                
+        }
+
         //Park 6 - Managing the park
 
         //Park 7 - Backing up and restoring the park
 
         //Park 8 - Running the park concurrently
+    }
+    //Displays the current operating state of an attraction.
+    private static void displayCycleState(Attraction attraction) {
+        
+        System.out.println("\n[Current Attraction State]");
+        System.out.println(attraction);
+        System.out.println("Completed cycles: " + attraction.getCycleCount());
+
+        attraction.displayWaitingLine();
+        attraction.displayVisitHistory();
     }
 }

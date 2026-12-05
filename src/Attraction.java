@@ -19,6 +19,7 @@ public abstract class Attraction {
     private Staff operator;
     private Queue<Visitor> waitingLine = new ArrayDeque<>();
     private ArrayList<Visitor> visitHistory = new ArrayList<>();
+    private int cycleCount = 0;
 
     //Constructs an attraction with its basic details.
     public Attraction(String attractionID, String name, int capacity){
@@ -114,8 +115,9 @@ public abstract class Attraction {
     //Defines whether the attraction may run a cycle without waiting visitors.
     public abstract boolean canRunWithEmptyQueue();
 
-    //Returns a readdable descreiption of the attraction.
-    @Override public String toString(){
+    //Returns a readdable descreiption of the attraction, including its operator and completed cycles.
+    @Override 
+    public String toString(){
 
         String operatorName = "Unassigned";
 
@@ -129,6 +131,9 @@ public abstract class Attraction {
                 + ", Capacity=" + capacity
                 + ", Operator=" + operatorName
                 + ", Status=" + (isOpen() ? "OPEN" : "CLOSED")
+                + ", Waiting=" + waitingLine.size()
+                + ", Total Visits=" + visitHistory.size()
+                + ", Completed Cycles=" + cycleCount
                 + "]";
     }
         //Add a visitor to the end of the waiting line.
@@ -318,5 +323,78 @@ public abstract class Attraction {
     public List<Visitor> getVisitHistorySnapshot(){
 
         return List.copyOf(visitHistory);
+    }
+
+    //Returns the number of sucessfully completed cycles.
+    public int getCycleCount() {
+        return cycleCount;
+    }
+
+    /**
+     * Runs one operating cycle of this attraction.
+     * The attraction must have an operator, be open and satisfy its specific operating rules.
+     * Visitors are rermoved from the waiting line in FIFO order and recorded in the visit history.
+     */
+    public int runCycle(){
+
+        System.out.println("\n[CYCLE] Attempting to run " + name + ".");
+
+        //Check whether an operator is assigned.
+        if (!hasOperator()) {
+
+            System.out.println("[CYCLE] " + name + " cannot run: no operator assigned.");
+
+            return 0;
+        }
+
+        //Check whether the attraction is open.
+        if (!isOpen()) {
+
+            System.out.println("[CYCLE] " + name + " cannot run: closed for inspection.");
+
+            return 0;
+        }
+
+        //Apply the operationg rule of the specific attraction.
+        if (!hasWaitingVisitors() && !canRunWithEmptyQueue()){
+
+            System.out.println("[CYCLE] " + name + "cannot run: no visitors waiting.");
+            
+            return 0;
+        }
+
+        System.out.println("[CYCLE] Starting cycle " 
+                + (cycleCount + 1) + " for " + name + ".");
+        System.out.println("[CYCLE] Operator: " 
+                + operator.getName());
+        
+        int servedThisCycle = 0;
+
+        //Serve visitors up to the attraction's capacity.
+        while (servedThisCycle < capacity && hasWaitingVisitors()){
+
+            Visitor visitor = removeNextVisitor();
+
+            recordVisitor(visitor);
+
+            servedThisCycle++;
+        }
+
+        //Report an empty but valid cycle.
+        if (servedThisCycle == 0) {
+
+            System.out.println("[CYCLE] " + name + " ran without an audience.");
+        }
+
+        //Count only successfuly completed cycles.
+        cycleCount++;
+
+        System.out.println("[CYCLE] " + name + " completed cycle " + cycleCount + ".");
+        System.out.println("[CYCLE] Visitors served this cycle: " + servedThisCycle);
+        System.out.println("[CYCLE] Visitors still waiting: " + getWaitingCount());
+        System.out.println("[CYCLE] Total visits served: " + visitHistory.size());
+        System.out.println("[CYCLE] Total completed cycles: " + cycleCount);
+
+        return servedThisCycle;
     }
 }
