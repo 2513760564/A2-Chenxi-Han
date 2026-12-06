@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 
 /**
  * Represents a theme park that manages multiple attractions
@@ -13,6 +17,8 @@ import java.util.Objects;
 public class ThemePark {
 
     private final HashMap<String, Attraction> attractions = new HashMap<>();
+    private int concurrentTotalVisits = 0;
+    private int completedConcurrentTasks = 0;
 
     /**
      * Registers an attraction using its unique identifier.
@@ -166,5 +172,122 @@ public class ThemePark {
         System.out.println("[PARK] Total distinct visitors: " + count);
 
         return count;
-    }    
+    }
+    
+    //Initialises the shared statistics before a concurrent run.
+    private synchronized void resetConcurrentStatistics(int initialVisits) {
+
+        concurrentTotalVisits = initialVisits;
+        completedConcurrentTasks = 0;
+    }
+
+    /**
+     * Add newly served visitors to the shared park total.
+     * Synchronisation prevents lost updates.
+     */
+    synchronized void recordConcurrentVisits(int served) {
+
+        if (served < 0) {
+            throw new IllegalArgumentException("Served visitor count must not be negative.");
+        }
+
+        concurrentTotalVisits += served;
+
+        System.out.println("[SHARED COUNTER] " 
+                + Thread.currentThread().getName()
+                + " added " + served
+                + " visits. Park total: "
+                + concurrentTotalVisits);
+    }
+
+    //Records a successfully completed attraction task.
+    synchronized void recordConcurrentTaskCompletion() {
+
+        completedConcurrentTasks++;
+
+        System.out.println("[PARK] Completed attraction task: " + completedConcurrentTasks);
+    }
+
+    //Returns the shared visitor total.
+    public synchronized int getConcurrentTotalVisits() {
+        return concurrentTotalVisits;
+    }
+
+    //Returns the number of successfully completed tasks.
+    public synchronized int getCompletedConcurrentTasks() {
+        return completedConcurrentTasks;
+    }
+
+    /**
+     * Operates registered attractions concurrently using a fixed-size thread pool.
+     * 
+     * Each attraction is assigned exactly one task.
+     * The method waits for all submitted tasks to finish.
+     */
+    public boolean runConcurrently(int numberOfCycles, int poolSize)
+           throws InterruptedException{
+
+            if (numberOfCycles <= 0) {
+                throw new IllegalArgumentException("Number of cycles must be positive.");
+            }
+
+            if (poolSize <= 0) {
+                throw new IllegalArgumentException("Thread pool size must be positive.");
+            }
+
+            //Take a stable snapshot before starting the workers.
+            List<Attraction> snapshot = getAttractionsSnapshot();
+
+            //Include visits that were recorded before this run.
+            resetConcurrentStatistics(getTotalVisits());
+
+            System.out.println("\n[PEAK] Starting concurrent operation.");
+            System.out.println("[PEAK] Attractions: " + snapshot.size());
+            System.out.println("[PEAK] Thread pool size: " + poolSize);
+            System.out.println("[PEAK] Cycle attempts per attraction: " + numberOfCycles);
+
+            if (snapshot.isEmpty()) {
+
+                System.out.println("[PEAK] No attractions to operate.");
+                return true;
+            }
+
+            //Create a fixed-size pool of worker threads.
+            ExecutorService executor = Executors.newFixedThreadPool(poolSize);
+
+            try {
+
+                //Submit one independent task per attraction.
+                for (Attraction attraction : snapshot) {
+
+                    AttractionTask task = new AttractionTask(attraction, this, numberOfCycles);
+                    executor.submit(task);
+                }
+
+                //Stop accepting new tasks.
+                executor.shutdown();
+
+                //Wait untill every submitted task has finished.
+                while (!executor.awaitTermination(1, TimeUnit.SECONDS)) {
+
+                    System.out.println("[PEAK] Waiting for attraction tasks...");
+                }
+            } catch (InterruptedException e) {
+
+                executor.shutdownNow();
+                throw e;
+            } finally {
+
+                executor.shutdown();
+            }
+
+            System.out.println("[PEAK] All worker threads terminated.");
+            boolean allCompleted = getCompletedConcurrentTasks() == snapshot.size();
+            if (!allCompleted) {
+
+                System.out.println("[PEAK] One or more attraction tasks failed.");
+            }
+
+            return allCompleted;
+        }
 }

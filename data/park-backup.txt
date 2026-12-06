@@ -1,5 +1,5 @@
 PARK|1
-A|RIDE|R701|Magic Theatre|2|2|false|Passed
+A|RIDE|R701|Sky Coaster|2|2|false|Passed
 O|R701|7101|Michael Brown|35|Ride Operator
 Q|R701|7003|Chloe Wilson|30|Standard
 Q|R701|7004|David Brown|16|Standard

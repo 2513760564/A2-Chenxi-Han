@@ -3,7 +3,6 @@ import java.io.FileWriter;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.Writer;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -940,6 +939,184 @@ public class AssignmentTwo {
 
     }
         //Park 8 - Running the park concurrently
+        System.out.println("\nPART 8 - RUNNING THE PARK CONCURRENTLY");
+        System.out.println("--------------------------------------------------");
+
+        {
+                //Create an independent park for Part 8.
+                ThemePark park = new ThemePark();
+
+                //Create attraction operators.
+                Staff staff1 = new Staff(8101, "Michael Brown", 35, "Ride Operator");
+                Staff staff2 = new Staff(8102, "Sophia Wilson", 29, "Show Operator");
+                Staff staff3 = new Staff(8103, "James Taylor", 42, "Ride Operator");
+
+                //Create three indpendent attractions.
+                Ride thunderCoaster = new Ride("R801", "Thunder Coaster", 2);
+                Show magicTheatre = new Show("S801", "Magic Theatre", 2);
+                Ride giantWheel = new Ride("R802", "Giant Wheel", 2);
+
+                //Register attractions.
+                park.registerAttraction(thunderCoaster);
+                park.registerAttraction(magicTheatre);
+                park.registerAttraction(giantWheel);
+
+                //Assign an operator to each attraction.
+                thunderCoaster.assignOperator(staff1);
+                magicTheatre.assignOperator(staff2);
+                giantWheel.assignOperator(staff3);
+
+                //Create six distinct visitors.
+                Visitor visitor1 = new Visitor(8001, "Alice Johnson", 24, "Premium");
+                Visitor visitor2 = new Visitor(8002, "Ben Smith", 19);
+                Visitor visitor3 = new Visitor(8003, "Chloe Wilson", 30);
+                Visitor visitor4 = new Visitor(8004, "David Brown", 16);
+                Visitor visitor5 = new Visitor(8005, "Emily Taylor", 22);
+                Visitor visitor6 = new Visitor(8006, "Oliver Green", 21);
+
+                //Thunder Coaster: five waiting visitors.
+                thunderCoaster.addVisitorToQueue(visitor1);
+                thunderCoaster.addVisitorToQueue(visitor2);
+                thunderCoaster.addVisitorToQueue(visitor3);
+                thunderCoaster.addVisitorToQueue(visitor4);
+                thunderCoaster.addVisitorToQueue(visitor5);
+
+                //Magic Theatre: three waiting visitors.
+                magicTheatre.addVisitorToQueue(visitor1);
+                magicTheatre.addVisitorToQueue(visitor2);
+                magicTheatre.addVisitorToQueue(visitor6);
+
+                //Giant Wheel: four waiting visitors.
+                giantWheel.addVisitorToQueue(visitor3);
+                giantWheel.addVisitorToQueue(visitor4);
+                giantWheel.addVisitorToQueue(visitor5);
+                giantWheel.addVisitorToQueue(visitor6);
+
+                //Display the initial park state.
+                System.out.println("\n[Initial Park State]");
+                park.displayAttractions();
+
+                thunderCoaster.displayWaitingLine();
+                magicTheatre.displayWaitingLine();
+                giantWheel.displayWaitingLine();
+
+                int expectedTotal = 
+                        thunderCoaster.getWaitingCount()
+                        + magicTheatre.getWaitingCount()
+                        + giantWheel.getWaitingCount();
+
+                System.out.println("Expected total visits: " + expectedTotal);
+                System.out.println("Initial park visits: " + park.getTotalVisits());
+
+                //==================================
+                //First concurrent operation
+                //==================================
+                System.out.println("\n[Concurrent Operation]");
+
+                try {
+
+                        //Attempt three cycles per attraction using three worker threads.
+                        boolean allCompleted = park.runConcurrently(3,3);
+
+                        //This section runs after the pool terminates.
+                        System.out.println("\n[Final Concurrent Park State]");
+
+                        park.displayAttractions();
+
+                        thunderCoaster.displayVisitHistory();
+                        magicTheatre.displayVisitHistory();
+                        giantWheel.displayVisitHistory();
+
+                        park.reportAttractionVisits();
+
+                        int sharedTotal = park.getConcurrentTotalVisits();
+                        int historyTotal = park.getTotalVisits();
+                        int distinctVisitors = park.getDistinctVisitorCount();
+
+                        System.out.println("\n[Concurrent Statistics Verfication]");
+                        System.out.println("All attraction tasks completed: " + allCompleted);
+                        System.out.println("Completed attraction tasks: " + park.getCompletedConcurrentTasks());
+                        System.out.println("Expected total visits: " + expectedTotal);
+                        System.out.println("Shared counter total: " + sharedTotal);
+                        System.out.println("History-based total: " + historyTotal);
+                        System.out.println("Distinct visitors: " + distinctVisitors);
+                        System.out.println("Shared counter correct: " + (sharedTotal == expectedTotal));
+                        System.out.println("Shared counter matches history: " + (sharedTotal == historyTotal));
+                        System.out.println("Distinct visitor count correct: " + (distinctVisitors == 6));
+                        System.out.println("Thunder Coaster visits correct: " + (thunderCoaster.getServedCount() == 5));
+                        System.out.println("Magic Theatre visits correct: " + (magicTheatre.getServedCount() == 3));
+                        System.out.println("Giant Wheel visits correct: " + (giantWheel.getServedCount() == 4));
+                        System.out.println("All waiting lines empty: "
+                                + (!thunderCoaster.hasWaitingVisitors()
+                                && !magicTheatre.hasWaitingVisitors()
+                                && !giantWheel.hasWaitingVisitors()));
+
+                        //===============================
+                        //Second concurrent operation
+                        //===============================
+                        if (allCompleted
+                                && sharedTotal == expectedTotal
+                                && sharedTotal == historyTotal) {
+                        
+                        System.out.println("\n[Second Concurrent Operation]");
+
+                        //One returning visitor is served again.
+                        thunderCoaster.addVisitorToQueue(visitor1);
+
+                        //A closed ride must not serve its visitor.
+                        giantWheel.addVisitorToQueue(visitor6);
+                        giantWheel.beginInspection();
+
+                        //Use fewer threads than attraction tasks.
+                        boolean secondCompleted = park.runConcurrently(1,2);
+
+                        int secondSharedTotal = park.getConcurrentTotalVisits();
+                        int secondHistoryTotal = park.getTotalVisits();
+
+                        System.out.println("\n[Second Run Verification]");
+                        System.out.println("All tasks completed: " + secondCompleted);
+                        System.out.println("Previous total: " + sharedTotal);
+                        System.out.println("New shared total: " + secondSharedTotal);
+                        System.out.println("New history total: " + secondHistoryTotal);
+                        System.out.println("Previous visits preserved: " + (secondSharedTotal == 13));
+                        System.out.println("Shared counter matches history: " + (secondSharedTotal == secondHistoryTotal));
+                        System.out.println("Closed ride visitor retained: " + (giantWheel.getWaitingCount() == 1));
+                        System.out.println("Closed ride cycles unchanged: " + (giantWheel.getCycleCount() == 2));
+                        System.out.println("Empty show cycle counted: " + (magicTheatre.getCycleCount() == 4));
+                        System.out.println("Distinct visitor count unchanged: " + (park.getDistinctVisitorCount() == 6));
+
+                        giantWheel.finishInspection("Passed");
+
+                        park.displayAttractions();
+                    }
+
+                } catch (InterruptedException e) {
+
+                        System.out.println("[PARK ERROR] Concurrent operation interrupted.");
+                        Thread.currentThread().interrupt();
+                }
+
+                //=================================
+                //Argument validation
+                //=================================
+                System.out.println("\n[Concurrency Argument Validation]");
+                try {
+                        park.runConcurrently(3, 0);
+                } catch (IllegalArgumentException e) {
+
+                        System.out.println("Rejected invalid pool size: " + e.getMessage());
+                } catch  (InterruptedException e) {
+
+                        Thread.currentThread().interrupt();
+                }
+
+                System.out.println("\nPart 8 demonstration completed.");
+        }
+
+        System.out.println("\n=========================================");
+        System.out.println("THEME PARK MENAGEMENT SYSTEM FINISHED");
+        System.out.println("===========================================");
+
     }
     //Displays the current operating state of an attraction.
     private static void displayCycleState(Attraction attraction) {
