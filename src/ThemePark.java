@@ -26,16 +26,16 @@ public class ThemePark {
 
         if (attractions.containsKey(attractionID)) {
 
-            System.out.println("[PEAK] Registraction rejected: "
+            System.out.println("[PARK] Registraction rejected: "
                 + "attraction ID " + attractionID
-                + "already exists.");
+                + " already exists.");
 
             return false;
         }
 
         attractions.put(attractionID, attraction);
 
-        System.out.println("[PEAK] Regisited "
+        System.out.println("[PARK] Registered "
             + attraction.getName()
             + " ID=" + attractionID + ").");
 
@@ -55,11 +55,11 @@ public class ThemePark {
 
         if (attraction == null) {
 
-            System.out.println("[PEAK] Attraction nut found: " + attractionID);
+            System.out.println("[PARK] Attraction not found: " + attractionID);
 
         } else {
 
-            System.out.println("[PEAK] Foound attraction: "
+            System.out.println("[PARK] Found attraction: "
                 + attraction.getName()
                 +" (ID=" + attraction.getAttractionID()
                 + ").");
@@ -142,7 +142,7 @@ public class ThemePark {
             totalVisits += attraction.getVisitHistorySnapshot().size();
         }
 
-        System.out.println("[PEAK] Total visits across park: " + totalVisits);
+        System.out.println("[PARK] Total visits across park: " + totalVisits);
 
         return totalVisits;
     }
@@ -163,7 +163,7 @@ public class ThemePark {
 
         int count = distinctVisitors.size();
 
-        System.out.println("[PEAK] Total distinct visitors: " + count);
+        System.out.println("[PARK] Total distinct visitors: " + count);
 
         return count;
     }    

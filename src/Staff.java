@@ -54,6 +54,11 @@ public class Staff{
         return age;
     }
 
+    //Returns the role of this staff member.
+    public String getRole() {
+        return role;
+    }
+
     /**   
      * Performs an inspection on any inspectable facility.
      * The facility remains closed during the inspection and reopens when the result has been recorded.

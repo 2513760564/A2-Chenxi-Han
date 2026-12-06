@@ -10,6 +10,16 @@ public class Show extends Attraction {
         super(attractionID, name, capacity);
     }
 
+    //Constructs a show using a saved cycle count.
+    private Show(String attractionID, String name, int capacity, int cycleCount) {
+        super(attractionID, name, capacity, cycleCount);
+    }
+    
+    //Recreates a show from previously saved data.
+    static Show restore(String attractionID, String name, int capacity, int cycleCount) {
+        return new Show(attractionID, name, capacity, cycleCount);
+    }
+
     //Determines whether an empty show cycle is permitted.
     @Override 
     public boolean canRunWithEmptyQueue(){

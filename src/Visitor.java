@@ -62,7 +62,7 @@ public class Visitor implements Comparable<Visitor>{
     }
 
     //Returns the visitor's ticket type.
-    public String getTickerType(){
+    public String getTicketType(){
         return ticketType;
     }
 

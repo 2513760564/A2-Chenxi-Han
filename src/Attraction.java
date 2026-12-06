@@ -397,4 +397,14 @@ public abstract class Attraction {
 
         return servedThisCycle;
     }
+
+    //Contructs an attraction with a restored cycle count.
+    protected Attraction(String attractionID, String name, int capacity, int cycleCount){
+        this(attractionID, name, capacity);
+
+        if(cycleCount < 0) {
+            throw new IllegalArgumentException("Cycle count must not be negative.");
+        }
+        this.cycleCount = cycleCount;
+    }
 }

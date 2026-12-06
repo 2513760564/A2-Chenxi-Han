@@ -17,6 +17,23 @@ public class Ride extends Attraction implements Inspectable {
         this.lastInspectionResult = "Not yet inspected.";
     }
 
+    //Constructs a ride using previously saved operating state.
+    private Ride(String attractionID, String name, int capacity, int cycleCount, boolean open, String result) {
+        super(attractionID, name, capacity, cycleCount);
+        Objects.requireNonNull(result, "Inspection result must not be null.");
+
+        if (result.isBlank()) {
+            throw new IllegalArgumentException("Inspection result not be blank.");
+        }
+        this.inspectionInProgress = !open;
+        this.lastInspectionResult = result;
+    }
+
+    //Recreates a ride from previously saved data.
+    static Ride restore(String attractionID, String name, int capacity, int cycleCount, boolean open, String result) {
+        return new Ride(attractionID, name, capacity, cycleCount, open, result);
+    }
+
     //Determines whether an empty ride cycle is permitted.
     @Override 
     public boolean canRunWithEmptyQueue(){

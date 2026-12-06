@@ -15,6 +15,6 @@ public class VisitorNameComparator implements Comparator<Visitor> {
             return nameComparison;
         }
 
-        return first.getTickerType().compareTo(second.getTickerType());
+        return first.getTicketType().compareTo(second.getTicketType());
     }
 }

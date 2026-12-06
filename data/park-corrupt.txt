@@ -1,0 +1,5 @@
+PARK|1
+A|RIDE|R799|Broken Ride|abc|0|true|Not yet inspected
+X|Invalid record
+A|SHOW|S799|Valid Show|2|0|true|-
+END

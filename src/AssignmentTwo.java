@@ -1,3 +1,10 @@
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.Writer;
+import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -660,7 +667,7 @@ public class AssignmentTwo {
                 System.out.println("Giant Wheel visits correct: " + (giantWheel.getServedCount() == 2));
                 System.out.println("Total visits correct: " + (totalVisits == 8));
                 System.out.println("Distinct visitor count correct: " + (distinctVisitors ==5));
-                System.out.println("Duplicate visitor identify recognised: " + visitor1.equals(repeaVisitor));
+                System.out.println("Duplicate visitor identity recognised: " + visitor1.equals(repeaVisitor));
                 System.out.println("Waiting visitor excluded from history: " + !giantWheel.hasServedVisitor(waitingVisitor));
                 System.out.println("Visitors still waiting at Giant Wheel: " + giantWheel.getWaitingCount());
                 
@@ -684,11 +691,254 @@ public class AssignmentTwo {
                         System.out.println("Rejected invalid attraction: " + e.getMessage());
                 }
 
-                System.out.println("\nPart 6 demonstraction completed.");
+                System.out.println("\nPart 6 demonstration completed.");
         }
 
         //Park 7 - Backing up and restoring the park
+        System.out.println("\nPART 7 - BACKUP AND RESTORATION");
+        System.out.println("----------------------------------------");
 
+        {
+                String backupFile = "data/park-backup.txt";
+                String missingFile = "data/park7-missing.txt";
+                String corruptFile = "data/park-corrupt.txt";
+
+                //==================================
+                //Create the original theme park
+                //==================================
+
+                ThemePark originalPark = new ThemePark();
+                Staff staff1 = new Staff(7101, "Michael Brown", 35, "Ride Operator");
+                Staff staff2 = new Staff(7102,"Sophia Wilson", 29, "Show Operator");
+                Ride skyCoaster = new Ride("R701", "Sky Coaster", 2);
+                Show magicTheatre = new Show("S701", "Magic Theatre", 2);
+
+                originalPark.registerAttraction(skyCoaster);
+                originalPark.registerAttraction(magicTheatre);
+                skyCoaster.assignOperator(staff1);
+                magicTheatre.assignOperator(staff2);
+
+                Visitor visitor1 = new Visitor(7001, "Alice Johnson", 24, "Premium");
+                Visitor visitor2 = new Visitor(7002, "Ben Smith", 19);
+                Visitor visitor3 = new Visitor(7003, "Chloe Wilson", 30);
+                Visitor visitor4 = new Visitor(7004, "David Brown", 16);
+
+                //======================================
+                //Prepare ride history and waiting line
+                //======================================
+
+                skyCoaster.addVisitorToQueue(visitor1);
+                skyCoaster.addVisitorToQueue(visitor2);
+                skyCoaster.runCycle();
+
+                //Record a repeat visit.
+                skyCoaster.addVisitorToQueue(visitor1);
+                skyCoaster.runCycle();
+
+                //Leave two visitors waiting.
+                skyCoaster.addVisitorToQueue(visitor3);
+                skyCoaster.addVisitorToQueue(visitor4);
+
+                //Record a completed inspection.
+                skyCoaster.beginInspection();
+                skyCoaster.finishInspection("Passed");
+
+                //Leave the ride close for another inspection.
+                skyCoaster.beginInspection();
+
+                //======================================
+                //Prepare show history and waiting line
+                //======================================
+
+                //An empty performance still counts as a cycle.
+                magicTheatre.runCycle();
+                magicTheatre.addVisitorToQueue(visitor2);
+                magicTheatre.addVisitorToQueue(visitor3);
+                magicTheatre.addVisitorToQueue(visitor4);
+                magicTheatre.runCycle();
+                magicTheatre.addVisitorToQueue(visitor1);
+
+                //Display the original park state.
+                System.out.println("\n[Original Park State]");
+                originalPark.displayAttractions();
+                displayCycleState(skyCoaster);
+                displayCycleState(magicTheatre);
+
+                System.out.println("Original total visits: " + originalPark.getTotalVisits());
+                System.out.println("Original distinct visitors: " + originalPark.getDistinctVisitorCount());
+
+                //====================================
+                //Save and restore the park
+                //====================================
+
+                try {
+                        //Ensure that the data directory exists.
+                        File dataDirectory = new File("data");
+
+                        if (!dataDirectory.isDirectory() && !dataDirectory.mkdirs()){
+
+                                throw new IOException("Unable to create the data directory.");
+                        }
+
+                        System.out.println("\n[Saving Park Data]");
+                        ParkFileManager.savePark(originalPark, backupFile);
+                        System.out.println("\n[Restoring Park Data]");
+                        ThemePark restoredPark = ParkFileManager.loadPark(backupFile);
+
+                        //Display the restored park.
+                        System.out.println("\n[Restored Park State]");
+
+                        restoredPark.displayAttractions();
+                        for (Attraction attraction : restoredPark.getAttractionsSnapshot()) {
+                                displayCycleState(attraction);
+                        }
+
+                        //Compare the complete saved and restored states.
+                        System.out.println("\n[Restoration Verification]");
+                        boolean matchingState = sameParkState(originalPark, restoredPark);
+                        System.out.println("New park object created: " + (originalPark != restoredPark));
+                        System.out.println("Attraction count matches: " + (originalPark.getAttractionCount() == restoredPark.getAttractionCount()));
+                        System.out.println("Total visits match: " + (originalPark.getTotalVisits() == restoredPark.getTotalVisits()));
+                        System.out.println("Distinct visitor count matches: " + (originalPark.getDistinctVisitorCount() == restoredPark.getDistinctVisitorCount()));
+                        System.out.println("Complete park state matches: " + matchingState);
+
+                        //Retrieve the restored attractions.
+                        Ride restoredRide = (Ride)restoredPark.findAttraction("R701");
+                        Show restoredShow = (Show)restoredPark.findAttraction("S701");
+
+                System.out.println("New attraction objects created: "
+                        + (restoredRide != skyCoaster
+                        && restoredShow != magicTheatre));
+
+                System.out.println("Ride inspection state restored: "
+                        + !restoredRide.isOpen());
+
+                System.out.println("Inspection result restored: "
+                        + restoredRide.getLastInspectionResult());
+
+                System.out.println("Repeat visits preserved: " + (restoredRide.getServedCount() == 3));
+                System.out.println("Empty show cycle preserved: " + (restoredShow.getCycleCount() == 2));
+
+                //====================================
+                // Verify restored operating behaviour
+                // ====================================
+
+                if (matchingState) {
+
+                    System.out.println("\n[Operating Restored Attractions]");
+
+                    int previousCycles =restoredRide.getCycleCount();
+                    int closedRideResult =restoredRide.runCycle();
+
+                    System.out.println(
+                            "Restored closed ride correctly refused: "
+                            + (closedRideResult == 0
+                            && restoredRide.getCycleCount()
+                            == previousCycles));
+
+                    //Reopen the restored ride.
+                    restoredRide.finishInspection("Passed");
+
+                    int restoredRideServed = restoredRide.runCycle();
+                    int restoredShowServed = restoredShow.runCycle();
+
+                    System.out.println("Restored ride visitors served: " + restoredRideServed);
+                    System.out.println("Restored show visitors served: " + restoredShowServed);
+                    System.out.println("Restored park total visits: " + restoredPark.getTotalVisits());
+                    System.out.println("Restored distinct visitors: " + restoredPark.getDistinctVisitorCount());
+                    System.out.println("Original park remains unchanged: "
+                            + (originalPark.getTotalVisits() == 5
+                            && skyCoaster.getWaitingCount() == 2
+                            && magicTheatre.getWaitingCount() == 2
+                            && skyCoaster.getCycleCount() == 2
+                            && magicTheatre.getCycleCount() == 2
+                            && !skyCoaster.isOpen()));        
+
+                } else{
+
+                        System.out.println("Operation test skipped: state mismatch.");
+                }
+            } catch (IOException e) {
+
+                System.out.println("[FILE ERROR]" + e.getMessage());
+
+            } catch (ParkRestoreException e) {
+                System.out.println("[RESTORE ERROR]" + e.getMessage());
+            }
+
+            //==============================
+            //Test a missing file
+            //==============================
+            System.out.println("\n[Missing File Test]");
+            if (new File(missingFile).exists()) {
+                System.out.println("Missing file test skipped: file exists.");
+            } else{
+
+                try{
+                        ParkFileManager.loadPark(missingFile);
+                        System.out.println("Missing file handled: false");
+                } catch (FileNotFoundException e) {
+
+                        System.out.println("[EXPECTED ERROR] Backup file not found.");
+                        System.out.println("Missing file handled: true");
+                } catch (IOException | ParkRestoreException e) {
+
+                        System.out.println("Unexpected error: " + e.getMessage());
+                }
+            }
+
+            // ====================================
+            // Test a corrupted backup file
+            // ====================================
+
+            System.out.println("\n[Corrupted File Test]");
+
+            try (BufferedWriter writer =
+                         new BufferedWriter(
+                                 new FileWriter(corruptFile))) {
+
+                writer.write("PARK|1");
+                writer.newLine();
+
+                //Invalid numeric capacity.
+                writer.write("A|RIDE|R799|Broken Ride|abc|0|true|" + "Not yet inspected");
+                writer.newLine();
+
+                //Unknown record type.
+                writer.write("X|Invalid record");
+                writer.newLine();
+
+                //Valid record after two invallid records.
+                writer.write("A|SHOW|S799|Valid Show|2|0|true|-");
+                writer.newLine();
+                writer.write("END");
+                writer.newLine();
+         
+        } catch (IOException e) {
+
+                System.out.println("Unable to create corrupted test file: " + e.getMessage());
+        }
+
+        try {
+
+                ParkFileManager.loadPark(corruptFile);
+                System.out.println("Corrupted backup rejected false");
+        } catch (ParkRestoreException e) {
+
+                System.out.println("[EXPECTED RESTORE ERROR]");
+                System.out.println(e.getMessage());
+                System.out.println("Corrupted backup rejected: true");
+        } catch (IOException e) {
+
+                System.out.println("File error during corrupted file test: " + e.getMessage());
+        }
+
+        System.out.println("\n[Recovery Safety Check]");
+        System.out.println("Original park attractions: " + originalPark.getAttractionCount());
+        System.out.println("Original park total visits: " + originalPark.getTotalVisits());
+        System.out.println("\nPart 7 demonstration completed.");
+
+    }
         //Park 8 - Running the park concurrently
     }
     //Displays the current operating state of an attraction.
@@ -700,5 +950,102 @@ public class AssignmentTwo {
 
         attraction.displayWaitingLine();
         attraction.displayVisitHistory();
+    }
+
+    //Compares the complete attraction state of two theme parks.
+    private static boolean sameParkState(ThemePark original, ThemePark restored) {
+
+        if (original.getAttractionCount() != restored.getAttractionCount()) {
+
+                return false;
+        }
+
+        for (Attraction before : original.getAttractionsSnapshot()) {
+
+                Attraction after = restored.findAttraction(before.getAttractionID());
+                if (after == null) {
+                        return false;
+                }
+
+                if (before.getClass() != after.getClass()
+                    || !before.getName().equals(after.getName())
+                    || before.getCapacity() != after.getCapacity()
+                    || before.getCycleCount() != after.getCycleCount()
+                    || before.isOpen() != after.isOpen()) {
+
+                return false;
+            }
+
+            //Compare complete operator details.
+            if (!sameStaffDetails(before.getOperator(), after.getOperator())) {
+
+                return false;
+            }
+
+            //Compare waiting visitors in their original order.
+            if (!sameVisitorLists(before.getWaitingLineSnapshot(), after.getWaitingLineSnapshot())) {
+
+                return false;
+            }
+
+            //Compare history, including repeated visits.
+            if (!sameVisitorLists(before.getVisitHistorySnapshot(), after.getVisitHistorySnapshot())) {
+
+                return false;
+            }
+
+            //Compare ride-specific inspection information.
+            if (before instanceof Ride) {
+
+                Ride beforeRide = (Ride) before;
+                Ride afterRide = (Ride) after;
+
+                if (!beforeRide.getLastInspectionResult().equals(afterRide.getLastInspectionResult())) {
+
+                        return false;
+                }
+             } 
+        }
+
+        return true;
+    }
+
+    //Compares the complete details of two staff members.
+    private static boolean sameStaffDetails(Staff first, Staff second) {
+
+        if (first == null || second == null) {
+                return first == second;
+        }
+
+        return first.getStaffID() == second.getStaffID()
+                && first.getName().equals(second.getName())
+                && first.getAge() == second.getAge()
+                && first.getRole().equals(second.getRole());
+    }
+
+    //Compares visitor lists using complete details and order.
+    private static boolean sameVisitorLists(
+            List<Visitor> first, List<Visitor> second) {
+
+        if (first.size() != second.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < first.size(); i++) {
+
+            Visitor before = first.get(i);
+            Visitor after = second.get(i);
+
+            if (before.getVisitorID() != after.getVisitorID()
+                    || !before.getName().equals(after.getName())
+                    || before.getAge() != after.getAge()
+                    || !before.getTicketType().equals(
+                            after.getTicketType())) {
+
+                return false;
+            }
+        }
+
+        return true;
     }
 }
